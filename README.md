@@ -7,18 +7,26 @@ Every tool is selected explicitly with `use:` in `config.yaml`.
 
 ## Install and configure
 
-This is a pre-release source package for review. From a configured DeerFlow
-checkout with an existing config.yaml, run the official installer and confirm
-the trusted source prompt. This step installs and enables the package, but
-does not add tool entries.
+AnySearch is a DeerFlow extension, not a standalone application. Start with a
+configured DeerFlow checkout and its backend environment. The extension is
+verified with DeerFlow v2.2.0. DeerFlow provides `deerflow-extension-api` and
+`deerflow-harness` through its workspace; do not install AnySearch in a separate
+Python virtual environment or try to install those host packages separately
+from PyPI.
+
+### Install a published release
+
+Once `0.1.0` is available on PyPI, run this from the root of your DeerFlow
+checkout, not from the AnySearch repository:
 
 ```bash
-make extension-install SOURCE="/absolute/path/to/deerflow-extension-anysearch"
+make extension-install SOURCE="deerflow-extension-anysearch==0.1.0"
 ```
 
-Use an existing DeerFlow 2.2+ environment. Restart Gateway after installing
-or changing configuration. The extension entry point is `anysearch`; enabling
-it alone registers nothing. A PyPI release is not yet available.
+Accept the trusted-source prompt if you intend to use this extension. The
+installer enables the `anysearch` extension but does not add tool entries or
+replace your existing search and fetch providers. Add the tools you want to
+`config.yaml` as shown below, then restart Gateway.
 
 Set `ANYSEARCH_API_KEY` in the Gateway process or container environment if you
 have a key. Anonymous requests omit the Authorization header. Use `$ANYSEARCH_API_KEY`
@@ -92,6 +100,18 @@ The two advanced entries remain independent of this choice.
   normalized and remote control markers are neutralized through the host helper.
 
 ## Develop and test
+
+To try the extension from source, clone this repository and run the following
+from the root of your configured DeerFlow checkout (replace the path with the
+absolute path to the clone):
+
+```bash
+make extension-install SOURCE="/absolute/path/to/deerflow-extension-anysearch"
+```
+
+The source installer also enables the extension without adding tool entries.
+Use the configuration examples above and restart Gateway if you want to try the
+tools.
 
 From the DeerFlow checkout (with backend dev dependencies installed):
 
