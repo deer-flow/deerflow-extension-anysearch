@@ -51,6 +51,7 @@ def transport(monkeypatch):
         httpx_shim = SimpleNamespace(
             AsyncClient=lambda **kwargs: httpx.AsyncClient(transport=httpx.MockTransport(handler), **kwargs),
             HTTPStatusError=httpx.HTTPStatusError,
+            InvalidURL=httpx.InvalidURL,
             TimeoutException=httpx.TimeoutException,
             RequestError=httpx.RequestError,
         )
@@ -267,6 +268,25 @@ def _domain_response():
             },
         },
     )
+
+
+async def test_oversized_discovery_domain_returns_a_safe_error(transport):
+    calls = transport(lambda req: pytest.fail("Invalid URL reached the transport"))
+    result = await advanced.anysearch_capabilities_tool.ainvoke({"domains": ["a" * 65536]})
+    assert json.loads(result) == {"error": "Invalid AnySearch request URL"}
+    assert not calls
+
+
+async def test_oversized_encoded_domain_preserves_batch_sibling(transport):
+    calls = transport(lambda req: httpx.Response(200, json={"code": 0, "data": {"results": [{"url": "https://example.com", "title": "OK"}]}}))
+    # Percent-encoding expands this domain beyond HTTPX's query length limit.
+    tagged = json.dumps({"query": "tagged", "tag": "đ" * 12000 + ".search"})
+    result = await advanced.anysearch_batch_search_tool.ainvoke({"queries": [tagged, json.dumps({"query": "general"})]})
+    assert json.loads(result) == [
+        {"index": 0, "query": "tagged", "error": "Invalid AnySearch request URL"},
+        {"index": 1, "query": "general", "results": [{"url": "https://example.com", "title": "OK", "snippet": ""}]},
+    ]
+    assert [req.url.path for req in calls] == ["/v1/search"]
 
 
 async def test_anysearch_capabilities_discovers_domains_and_repeated_query_params(transport):
