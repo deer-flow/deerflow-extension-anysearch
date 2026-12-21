@@ -69,6 +69,31 @@ The two advanced entries remain independent of this choice.
     max_chars: 4096
 ```
 
+### Verify or change an installation
+
+Run `make extension-list` from the DeerFlow root to check the plugin state.
+Restart the local or Docker development Gateway through its normal launcher.
+For production Docker, rebuild with `make up` after changing the installed
+extensions. In a new session, check that the selected tools load and that
+each generic tool appears only once. The plugin list alone does not verify
+tool loading.
+
+Disabling the plugin does not disable direct `tools[].use` references. To
+stop using AnySearch, remove its tool entries and restore any providers you
+replaced before restarting Gateway or uninstalling the package.
+
+On DeerFlow v2.2.0, installing or upgrading to a published pin over a local
+snapshot can keep the local code even when the version matches. To switch:
+
+1. Save the plugin configuration and enabled state. Remove the tool references
+   as described above.
+2. Run `make extension-remove NAME=anysearch`, then install the published pin.
+3. Check that `backend/uv.lock` lists a registry source for
+   `deerflow-extension-anysearch` and that `backend/pyproject.toml` has no
+   local mapping for it in `[tool.uv.sources]`.
+4. Restore the intended settings, enabled state and tool entries, then
+   restart or rebuild and verify the tools as above.
+
 ## Tool behavior
 
 - `web_search(query, max_results=None, tag=None, params=None)` uses `POST /v1/search`.

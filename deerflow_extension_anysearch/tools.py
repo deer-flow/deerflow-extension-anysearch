@@ -170,6 +170,8 @@ async def _request(
         response.raise_for_status()
     except UnicodeEncodeError as exc:
         raise _AnySearchError("AnySearch request contains invalid Unicode") from exc
+    except httpx.InvalidURL as exc:
+        raise _AnySearchError("Invalid AnySearch request URL") from exc
     except httpx.HTTPStatusError as exc:
         raise _AnySearchError(f"AnySearch API error: HTTP {exc.response.status_code}") from exc
     except httpx.TimeoutException as exc:
