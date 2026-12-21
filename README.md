@@ -1,2 +1,5 @@
 # deerflow-extension-anysearch
-Opt-in AnySearch tools for web search, fetch, category discovery, and batch search
+
+A DeerFlow extension starter. Implement contributions in `deerflow_extension_anysearch:install`.
+
+Run `python -m pytest tests -q` in a DeerFlow test environment with this checkout on the Python path.
